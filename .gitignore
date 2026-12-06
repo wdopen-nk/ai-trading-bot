@@ -1,0 +1,21 @@
+# Python environments and generated files
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+build/
+dist/
+*.egg-info/
+
+# Local secrets and configuration
+.env
+.env.*
+!.env.example
+
+# Local data, outputs, and editor files
+data/raw/
+outputs/
+.vscode/
+.idea/
