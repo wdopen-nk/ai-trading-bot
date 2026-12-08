@@ -76,10 +76,15 @@ def parse_date(value: str) -> date:
         raise MarketDataError("Date must use YYYY-MM-DD")
 
     try:
-        return date.fromisoformat(text)
-    
+        parsed_date = date.fromisoformat(text)
+        
     except ValueError:
+        parsed_date = None
+
+    if parsed_date is None:
         raise MarketDataError(f"Invalid calendar date {text}")
+
+    return parsed_date
 
 
 def parse_price(value: str) -> float:
@@ -92,9 +97,9 @@ def parse_price(value: str) -> float:
         price = float(text)
 
     except ValueError:
-        raise MarketDataError("Price must be a finite positive number")
+        price = None
 
-    if not math.isfinite(price) or price <= 0:
+    if price is None or not math.isfinite(price) or price <= 0:
         raise MarketDataError("Price must be a finite positive number")
 
     return price
