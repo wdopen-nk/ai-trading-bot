@@ -60,7 +60,6 @@ def test_load_sample():
         ),
     ],
 )
-
 def test_invalid_csv(tmp_path: Path, contents: str, message: str):
     csv_file = tmp_path / "bars.csv"
     csv_file.write_text(contents, encoding="utf-8")
