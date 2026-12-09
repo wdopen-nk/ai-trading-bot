@@ -77,7 +77,7 @@ def parse_date(value: str) -> date:
 
     try:
         parsed_date = date.fromisoformat(text)
-        
+
     except ValueError:
         parsed_date = None
 
