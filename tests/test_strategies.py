@@ -33,7 +33,9 @@ def test_crossover_rejects_invalid_windows(fast: int, slow: int):
     ("price", "cash_limit", "shares"),
     [(30.0, 100.0, 3), (0.10, 0.30, 3), (101.0, 100.0, 0), (10.0, 0.0, 0)],
 )
-def test_position_size_respects_cash_limit(price: float, cash_limit: float, shares: int):
+def test_position_size_respects_cash_limit(
+    price: float, cash_limit: float, shares: int
+):
     assert max_affordable_shares(price, cash_limit) == shares
 
 
@@ -41,6 +43,8 @@ def test_position_size_respects_cash_limit(price: float, cash_limit: float, shar
     ("price", "cash_limit", "message"),
     [(0.0, 100.0, "Share price"), (10.0, -1.0, "Cash limit")],
 )
-def test_position_size_rejects_invalid_inputs(price: float, cash_limit: float, message: str):
+def test_position_size_rejects_invalid_inputs(
+    price: float, cash_limit: float, message: str
+):
     with pytest.raises(ValueError, match=message):
         max_affordable_shares(price, cash_limit)
