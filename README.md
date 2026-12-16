@@ -9,6 +9,7 @@ AI Trading Bot is built with Python for developing and evaluating automated trad
 - A command to validate a CSV file and report its date range.
 - A reproducible synthetic CSV sample in `data/sample_ohlcv.csv`.
 - Buy-and-hold and moving average crossover signals with a whole-share cash limit.
+- Historical backtests for both strategies with trading costs, performance metrics, and equity curves.
 - A package installation smoke test using `pytest`.
 - Ruff linting and formatting checks, also configured in GitHub Actions.
 
@@ -54,6 +55,24 @@ Each signal uses prices available through the displayed close. `1` means target 
 
 The default windows are 2 and 4 bars to fit the sample. Change them with `--fast-window` and `--slow-window`, keeping the fast window shorter. `Max shares` is the number of whole shares the cash limit covers at each closing price, assuming no fees. The preview reports signals and estimated sizes for each row.
 
+### Backtest both strategies
+
+Run the sample backtest from the repository root in PowerShell.
+
+```powershell
+.\.venv\Scripts\python.exe -m ai_trading_bot backtest data/sample_ohlcv.csv --cash 1000
+```
+
+Backtesting.py simulates orders for a single asset with at least three daily bars. Each signal uses information through its bar's close, and orders fill at the next bar's open. The simulator uses whole shares and reserves 0.01% of available cash when sizing each buy. Both strategies close any remaining position at the final bar's open.
+
+The default spread and commission are each 0.1%. `--spread` raises the simulated buy price. `--commission` charges a percentage at entry and at exit. Pass decimal fractions such as `--spread 0.002 --commission 0.001`, or set both to `0` for a run without trading costs. The moving average windows use the same options as the signal preview.
+
+The command prints total return, maximum drawdown as a positive percentage, and the number of completed trades. Reports are written to `outputs/backtest/` by default. Change the destination with `--output-dir`. Repeated runs to the same directory replace these three reports.
+
+- `equity.html` is a comparison report with an interactive chart made with Bokeh. It opens offline in a browser.
+- `summary.csv` contains the metrics for both baselines.
+- `equity.csv` contains the daily portfolio values for both baselines.
+
 Run the checks in PowerShell:
 
 ```powershell
@@ -67,6 +86,7 @@ On macOS or Linux:
 ```bash
 .venv/bin/python -m ai_trading_bot validate-data data/sample_ohlcv.csv
 .venv/bin/python -m ai_trading_bot preview-signals data/sample_ohlcv.csv --cash-limit 1000
+.venv/bin/python -m ai_trading_bot backtest data/sample_ohlcv.csv --cash 1000
 .venv/bin/python -m pytest
 .venv/bin/ruff check .
 .venv/bin/ruff format --check .

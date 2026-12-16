@@ -4,6 +4,12 @@ from pathlib import Path
 
 import pandas as pd
 
+from ai_trading_bot.backtest import (
+    DEFAULT_COMMISSION,
+    DEFAULT_SPREAD,
+    run_baseline_backtests,
+)
+from ai_trading_bot.backtest_report import save_backtest_report
 from ai_trading_bot.market_data import MarketDataError, load_ohlcv_csv
 from ai_trading_bot.position_sizing import max_affordable_shares
 from ai_trading_bot.strategies import (
@@ -15,7 +21,7 @@ from ai_trading_bot.strategies import (
 
 
 def main(argv: list[str] | None):
-    """Validate daily bars or preview baseline strategy signals."""
+    """Validate bars, preview signals, or compare historical backtests."""
 
     parser = argparse.ArgumentParser(description="AI Trading Bot utilities")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -29,6 +35,23 @@ def main(argv: list[str] | None):
     preview.add_argument("--cash-limit", type=float, required=True)
     preview.add_argument("--fast-window", type=int, default=DEFAULT_FAST_WINDOW)
     preview.add_argument("--slow-window", type=int, default=DEFAULT_SLOW_WINDOW)
+
+    backtest = commands.add_parser("backtest", help="Backtest both baseline strategies")
+    
+    backtest.add_argument("csv_file", type=Path)
+    backtest.add_argument("--cash", type=float, required=True, help="Starting cash")
+    backtest.add_argument(
+        "--spread", type=float, default=DEFAULT_SPREAD, help="Spread rate as a fraction"
+    )
+    backtest.add_argument(
+        "--commission",
+        type=float,
+        default=DEFAULT_COMMISSION,
+        help="Commission per fill as a fraction",
+    )
+    backtest.add_argument("--fast-window", type=int, default=DEFAULT_FAST_WINDOW)
+    backtest.add_argument("--slow-window", type=int, default=DEFAULT_SLOW_WINDOW)
+    backtest.add_argument("--output-dir", type=Path, default=Path("outputs/backtest"))
 
     args = parser.parse_args(argv)
 
@@ -47,6 +70,36 @@ def main(argv: list[str] | None):
 
     first_date = bars.index[0].date()
     last_date = bars.index[-1].date()
+
+    if args.command == "backtest":
+        try:
+            results = run_baseline_backtests(
+                bars,
+                cash=args.cash,
+                spread=args.spread,
+                commission=args.commission,
+                fast_window=args.fast_window,
+                slow_window=args.slow_window,
+            )
+
+        except ValueError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return
+
+        details = (
+            f"{args.csv_file.name} | {first_date} to {last_date} | "
+            f"Cash {args.cash} | Spread rate {args.spread} | "
+            f"Commission rate {args.commission} | "
+            f"SMA {args.fast_window}/{args.slow_window}"
+        )
+
+        summary = save_backtest_report(results, args.output_dir, details=details)
+        
+        print(details)
+        print(summary.to_string(float_format=lambda value: f"{value:.2f}"))
+        print(f"Reports saved to {args.output_dir}")
+
+        return
 
     print(f"Validated {len(bars)} daily bars: {first_date} to {last_date} (UTC dates)")
 
