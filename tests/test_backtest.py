@@ -70,7 +70,7 @@ def test_cli_writes_both_baselines(tmp_path: Path):
 
     summary = pd.read_csv(tmp_path / "summary.csv", index_col="Strategy")
     equity = pd.read_csv(tmp_path / "equity.csv", index_col="Date")
-    
+
     assert summary.index.tolist() == ["Buy and hold", "Moving average crossover"]
     assert equity.columns.tolist() == summary.index.tolist()
     assert len(equity) == 8

@@ -66,16 +66,16 @@ def run_baseline_backtests(
 ) -> dict[str, BacktestResult]:
     if len(bars) < 3:
         raise ValueError("A backtest needs at least three bars")
-    
+
     if not bars.index.is_monotonic_increasing or not bars.index.is_unique:
         raise ValueError("Backtests require unique bars in ascending date order")
-    
+
     if not math.isfinite(cash) or cash <= 0:
         raise ValueError("Starting cash must be finite and positive")
-    
+
     if not 0 <= spread < 1:
         raise ValueError("Spread must be at least 0 and below 1")
-    
+
     if not 0 <= commission < 0.1:
         raise ValueError("Commission must be at least 0 and below 0.10")
 

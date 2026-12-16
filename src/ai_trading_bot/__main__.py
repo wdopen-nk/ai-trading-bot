@@ -37,7 +37,7 @@ def main(argv: list[str] | None):
     preview.add_argument("--slow-window", type=int, default=DEFAULT_SLOW_WINDOW)
 
     backtest = commands.add_parser("backtest", help="Backtest both baseline strategies")
-    
+
     backtest.add_argument("csv_file", type=Path)
     backtest.add_argument("--cash", type=float, required=True, help="Starting cash")
     backtest.add_argument(
@@ -94,7 +94,7 @@ def main(argv: list[str] | None):
         )
 
         summary = save_backtest_report(results, args.output_dir, details=details)
-        
+
         print(details)
         print(summary.to_string(float_format=lambda value: f"{value:.2f}"))
         print(f"Reports saved to {args.output_dir}")

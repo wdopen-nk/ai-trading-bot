@@ -12,7 +12,9 @@ from bokeh.resources import INLINE
 from ai_trading_bot.backtest import BacktestResult
 
 
-def save_backtest_report(results: dict[str, BacktestResult], output_dir: Path, *, details: str) -> pd.DataFrame:
+def save_backtest_report(
+    results: dict[str, BacktestResult], output_dir: Path, *, details: str
+) -> pd.DataFrame:
     summary = pd.DataFrame.from_dict(
         {
             name: {
@@ -65,5 +67,5 @@ def save_backtest_report(results: dict[str, BacktestResult], output_dir: Path, *
     (output_dir / "equity.html").write_text(
         file_html(report, INLINE, "Backtest equity curves"), encoding="utf-8"
     )
-    
+
     return summary
