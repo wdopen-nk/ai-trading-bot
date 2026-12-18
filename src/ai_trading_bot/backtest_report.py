@@ -12,9 +12,7 @@ from bokeh.resources import INLINE
 from ai_trading_bot.backtest import BacktestResult
 
 
-def save_backtest_report(
-    results: dict[str, BacktestResult], output_dir: Path, *, details: str
-) -> pd.DataFrame:
+def save_backtest_report(results: dict[str, BacktestResult], output_dir: Path, *, details: str) -> pd.DataFrame:
     summary = pd.DataFrame.from_dict(
         {
             name: {
@@ -41,7 +39,7 @@ def save_backtest_report(
         sizing_mode="stretch_width",
     )
 
-    colors = cycle(("#2456A6", "#B85220"))
+    colors = cycle(("#2456A6", "#B85220", "#237254"))
 
     for name, values in equity.items():
         chart.line(

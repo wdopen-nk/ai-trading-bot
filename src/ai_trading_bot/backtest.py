@@ -7,8 +7,7 @@ from backtesting import Backtest, Strategy
 from ai_trading_bot.strategies import (
     DEFAULT_FAST_WINDOW,
     DEFAULT_SLOW_WINDOW,
-    buy_and_hold,
-    moving_average_crossover,
+    baseline_targets,
 )
 
 DEFAULT_SPREAD = 0.001
@@ -64,6 +63,21 @@ def run_baseline_backtests(
     fast_window: int = DEFAULT_FAST_WINDOW,
     slow_window: int = DEFAULT_SLOW_WINDOW,
 ) -> dict[str, BacktestResult]:
+    targets = baseline_targets(bars["Close"], fast_window, slow_window)
+    
+    return run_signal_backtests(
+        bars, targets, cash=cash, spread=spread, commission=commission
+    )
+
+
+def run_signal_backtests(
+    bars: pd.DataFrame,
+    targets: dict[str, pd.Series],
+    *,
+    cash: float,
+    spread: float = DEFAULT_SPREAD,
+    commission: float = DEFAULT_COMMISSION,
+) -> dict[str, BacktestResult]:
     if len(bars) < 3:
         raise ValueError("A backtest needs at least three bars")
 
@@ -79,18 +93,12 @@ def run_baseline_backtests(
     if not 0 <= commission < 0.1:
         raise ValueError("Commission must be at least 0 and below 0.10")
 
-    close_prices = bars["Close"]
-
-    targets = {
-        "Buy and hold": buy_and_hold(close_prices),
-        "Moving average crossover": moving_average_crossover(
-            close_prices, fast_window, slow_window
-        ),
-    }
-
     results = {}
 
     for name, signals in targets.items():
+        if not signals.index.equals(bars.index) or not signals.isin([0, 1]).all():
+            raise ValueError(f"{name} requires one long or flat target per bar")
+
         simulator = Backtest(
             bars.assign(Target=signals),
             LongOnlySignals,

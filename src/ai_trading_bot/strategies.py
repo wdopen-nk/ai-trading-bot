@@ -21,3 +21,12 @@ def moving_average_crossover(
     slow_average = close_prices.rolling(slow_window).mean()
 
     return (fast_average > slow_average).astype(int)
+
+
+def baseline_targets(close_prices: pd.Series, fast_window: int, slow_window: int) -> dict[str, pd.Series]:
+    return {
+        "Buy and hold": buy_and_hold(close_prices),
+        "Moving average crossover": moving_average_crossover(
+            close_prices, fast_window, slow_window
+        ),
+    }
